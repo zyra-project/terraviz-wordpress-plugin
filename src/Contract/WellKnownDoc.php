@@ -27,7 +27,7 @@ final class WellKnownDoc extends Wire {
 	 *
 	 * @var array<int,string>
 	 */
-	public const PROPERTIES = array( 'node_id', 'display_name', 'base_url', 'public_key', 'schema_versions_supported', 'endpoints', 'policy', 'contact' );
+	public const PROPERTIES = array( 'node_id', 'display_name', 'base_url', 'public_key', 'schema_versions_supported', 'endpoints', 'policy', 'contact', 'abuse_contact', 'federation' );
 
 	/**
 	 * Properties the schema marks required.
@@ -90,6 +90,20 @@ final class WellKnownDoc extends Wire {
 	 */
 	public function contact() {
 		return $this->scalar( 'contact' );
+	}
+
+	/**
+	 * @return string|null
+	 */
+	public function abuse_contact() {
+		return $this->scalar( 'abuse_contact' );
+	}
+
+	/**
+	 * @return array<string,mixed>
+	 */
+	public function federation() {
+		return $this->object( 'federation' );
 	}
 
 }
