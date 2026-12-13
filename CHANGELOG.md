@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- The generated wire types (`src/Contract/*`) are regenerated from the node's
+  current `/schema/v1`, which had gained fields since the last run. A dataset
+  now offers `dataNotice` (the operator's data notice: its text, and
+  optionally a short label such as "Research purposes only"), `colorScale`,
+  `renderEncoding` and `playbackFps`; the discovery document offers `abuse_contact` and
+  `federation`. All are optional upstream and additive. Nothing in the plugin
+  reads them yet, so no output changes. The plugin doesn't read
+  `WireDataset.updatedAt` or sync with `?since=`, the two readers a notice
+  change affects upstream. The Datasets list in wp-admin shows the publish
+  API's `updated_at`, which moves when an operator changes a dataset's notice,
+  as the portal's own *Updated* column does.
+
 ### Fixed
 - The "Globe loading" setting's **"Load as soon as the page loads"** (eager)
   option now actually loads the globe on page load. Previously the telemetry
