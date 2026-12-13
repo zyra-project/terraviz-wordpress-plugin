@@ -1327,10 +1327,13 @@ class PublisherControllerTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( '<!-- wp:embed', $out );
 		$this->assertStringContainsString( 'class="wp-block-embed"', $out );
 		// An inline image stays inside its paragraph (not promoted to its own
-		// block). `wp_kses_post` may re-space the self-closing tag, so assert on
-		// the parts, not an exact `/>`.
-		$this->assertStringContainsString( '<p>Text with an <img src="https://ex.com/a.jpg" alt="inline"', $out );
-		$this->assertStringContainsString( ' image.</p>', $out );
+		// block). `wp_kses_post` may re-space the self-closing tag, and the
+		// WordPress latest of December 2026 writes `alt` before `src`, so
+		// assert on the attributes in any order, not on an exact tag.
+		$this->assertMatchesRegularExpression(
+			'#<p>Text with an <img (?=[^>]*\bsrc="https://ex\.com/a\.jpg")(?=[^>]*\balt="inline")[^>]*> image\.</p>#',
+			$out
+		);
 	}
 
 	public function test_markdown_media_drops_unsafe_urls(): void {
