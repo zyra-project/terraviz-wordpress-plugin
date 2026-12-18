@@ -18,6 +18,15 @@ All notable changes to this project are documented here. The format follows
   change affects upstream. The Datasets list in wp-admin shows the publish
   API's `updated_at`, which moves when an operator changes a dataset's notice,
   as the portal's own *Updated* column does.
+- The wire types are regenerated again for Terraviz's Phase 4a volume contract:
+  a dataset may now carry `volume`, a 3D field (its atlas video's link, codec,
+  layout and colour scale) that rides on a data-encoded video dataset. It is
+  optional and additive upstream, and the schema requires none of its members.
+  The plugin reads none of it: a card and an embed for a dataset with a volume
+  are exactly what the same dataset renders without one, and the atlas link
+  never reaches the page (`RendererTest` pins both). The globe inside the
+  iframe is what draws the volume. A volume's layout adds at most 16 KB of
+  JSON to that dataset's row in the cached catalog, which is compressed.
 
 ### Fixed
 - The "Globe loading" setting's **"Load as soon as the page loads"** (eager)
