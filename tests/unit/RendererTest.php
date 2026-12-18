@@ -145,6 +145,96 @@ class RendererTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'catalog=true', $html );
 	}
 
+	/**
+	 * A dataset that carries a 3D volume (Terraviz wire v1, additive): the
+	 * plugin reads none of it, so the card and the embed are exactly what the
+	 * same dataset renders without one, and the atlas link never reaches the
+	 * page. The globe inside the iframe is what draws the volume.
+	 */
+	public function test_a_volume_changes_neither_card_nor_embed(): void {
+		// The companion: a data-encoded video, which is what a volume rides
+		// on. Only `volume` differs between the two rows.
+		$plain  = array_merge(
+			$this->dataset_payload(),
+			array(
+				'renderEncoding' => 'data-luma',
+				'colorScale'     => array(
+					'vmin'  => 0,
+					'vmax'  => 2e-7,
+					'stops' => array(
+						array(
+							't'    => 0,
+							'rgba' => array( 0, 0, 0, 0 ),
+						),
+						array(
+							't'    => 1,
+							'rgba' => array( 255, 255, 255, 255 ),
+						),
+					),
+				),
+			)
+		);
+		$volume = array_merge(
+			$plain,
+			array(
+				'volume' => array(
+					'atlasLink'  => 'https://assets.example.org/videos/VOL/atlas/master.m3u8',
+					'codec'      => 'avc1.640033',
+					'layout'     => array(
+						'version' => 1,
+						'box'     => array(
+							'n' => 53,
+							's' => 21,
+							'w' => -134,
+							'e' => -60,
+						),
+					),
+					'colorScale' => array(
+						'vmin'  => 0,
+						'vmax'  => 2e-7,
+						'stops' => array(),
+					),
+				),
+			)
+		);
+
+		foreach ( array( 'catalog', 'dataset' ) as $type ) {
+			$html = array();
+			foreach ( array( $plain, $volume ) as $row ) {
+				// Each render must fetch its own row, not the other's cached
+				// copy, or the comparison below proves nothing.
+				Catalog::flush();
+				wp_cache_flush();
+				$reader   = new FakeReader(
+					self::ORIGIN,
+					array(
+						'/api/v1/datasets/INTERNAL_SOS_768' => $row,
+						'/api/v1/catalog' => array(
+							'schema_version' => 1,
+							'generated_at'   => '2026-07-04T00:00:00Z',
+							'etag'           => '"x"',
+							'cursor'         => null,
+							'datasets'       => array( $row ),
+							'tombstones'     => array(),
+						),
+					)
+				);
+				$renderer = new Renderer( new Catalog( $reader, 60 ) );
+				$html[]   = $renderer->render(
+					array(
+						'type' => $type,
+						'id'   => 'INTERNAL_SOS_768',
+					)
+				);
+				$this->assertGreaterThan( 0, $reader->call_count, $type );
+			}
+
+			$this->assertSame( $html[0], $html[1], $type );
+			$this->assertStringNotContainsString( 'assets.example.org', $html[1], $type );
+			$this->assertStringNotContainsString( 'm3u8', $html[1], $type );
+		}
+	}
+
 	public function test_poster_on_renders_the_click_to_load_poster(): void {
 		$renderer = $this->renderer_with(
 			array( '/api/v1/datasets/INTERNAL_SOS_768' => $this->dataset_payload() )

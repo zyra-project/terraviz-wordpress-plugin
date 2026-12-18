@@ -27,7 +27,7 @@ final class WireDataset extends Wire {
 	 *
 	 * @var array<int,string>
 	 */
-	public const PROPERTIES = array( 'id', 'slug', 'title', 'format', 'dataLink', 'organization', 'abstractTxt', 'thumbnailLink', 'legendLink', 'closedCaptionLink', 'colorTableLink', 'websiteLink', 'startTime', 'endTime', 'period', 'weight', 'isHidden', 'runTourOnLoad', 'tags', 'enriched', 'originNode', 'originNodeUrl', 'originDisplayName', 'visibility', 'schemaVersion', 'licenseSpdx', 'licenseUrl', 'licenseStatement', 'attributionText', 'rightsHolder', 'doi', 'citationText', 'createdAt', 'updatedAt', 'publishedAt', 'legacyId', 'probingInfo', 'boundingBox', 'celestialBody', 'radiusMi', 'lonOrigin', 'isFlippedInY', 'playbackFps', 'renderEncoding', 'colorScale', 'tourJsonUrl', 'frames', 'dataNotice' );
+	public const PROPERTIES = array( 'id', 'slug', 'title', 'format', 'dataLink', 'organization', 'abstractTxt', 'thumbnailLink', 'legendLink', 'closedCaptionLink', 'colorTableLink', 'websiteLink', 'startTime', 'endTime', 'period', 'weight', 'isHidden', 'runTourOnLoad', 'tags', 'enriched', 'originNode', 'originNodeUrl', 'originDisplayName', 'visibility', 'schemaVersion', 'licenseSpdx', 'licenseUrl', 'licenseStatement', 'attributionText', 'rightsHolder', 'doi', 'citationText', 'createdAt', 'updatedAt', 'publishedAt', 'legacyId', 'probingInfo', 'boundingBox', 'celestialBody', 'radiusMi', 'lonOrigin', 'isFlippedInY', 'playbackFps', 'renderEncoding', 'colorScale', 'tourJsonUrl', 'frames', 'volume', 'dataNotice' );
 
 	/**
 	 * Properties the schema marks required.
@@ -363,6 +363,13 @@ final class WireDataset extends Wire {
 	 */
 	public function frames() {
 		return $this->object( 'frames' );
+	}
+
+	/**
+	 * @return array<string,mixed>
+	 */
+	public function volume() {
+		return $this->object( 'volume' );
 	}
 
 	/**
